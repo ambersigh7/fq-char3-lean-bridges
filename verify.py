@@ -15,7 +15,9 @@ BASE = 'FqChar3ExpChowla'
 ORDER = ['Basic', 'Interfaces', 'OperatorNormBessel', 'Community/HarvestStatements',
          'WronskianFrobenius', 'LocalTorusAndPellet', 'LiouvilleSieve', 'PolyhedralBudgets',
          'MainAssembly', 'Community/GlueAssembly', 'VerifyAxioms']
-LOCAL = ['Boxes', 'Cells', 'Transfer', 'Sparse', 'Budget', 'RetainedBridge', 'CheckBridge']
+LOCAL = ['Boxes', 'Cells', 'Transfer', 'Sparse', 'Budget', 'RetainedBridge', 'CheckBridge',
+         'Projection', 'SquareFilter', 'Decay', 'CountSquares', 'Twisted', 'SieveBridge', 'CheckSieve']
+AUDIT = {'CheckBridge': 7, 'CheckSieve': 11}
 FLAGS = ['-DautoImplicit=false', '-DrelaxedAutoImplicit=false', '-DwarningAsError=true']
 p = argparse.ArgumentParser()
 p.add_argument('--fresh', action='store_true', help='Replay the full dependency closure')
@@ -72,14 +74,14 @@ for name in ORDER:
 build(UP / 'lean', BASE)
 for mod in LOCAL:
     log = build(HERE, mod)
-    if mod == 'CheckBridge':
+    if mod in AUDIT:
         audit = re.findall(r"'([^']+)' depends on axioms: \[([^\]]+)\]", log)
-        require(len(audit) == 7, 'Incomplete axiom audit')
+        require(len(audit) == AUDIT[mod], 'Incomplete axiom audit')
         for decl, items in audit:
             require(set(re.split(r',\s*', items)) <= {'propext', 'Classical.choice', 'Quot.sound'}, decl)
 finite = run(sys.executable, '-B', '-X', 'utf8', 'verify.py')
 require(finite == (UP / 'verify.log').read_text(encoding='utf-8').strip(), 'Example log mismatch')
 print('PASS all upstream finite checks (text match)', flush=True)
 if a.fresh:
-    print(run('leanchecker', '--verbose', '--fresh', 'RetainedBridge'))
+    print(run('leanchecker', '--verbose', '--fresh', 'SieveBridge'))
     print('PASS fresh replay')
