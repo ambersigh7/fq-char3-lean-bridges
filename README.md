@@ -2,7 +2,31 @@
 
 This companion to [OurGoldbachProofs/fq-char3-exp-two-point-chowla at 8038551](https://github.com/OurGoldbachProofs/fq-char3-exp-two-point-chowla/tree/8038551b81de37f2c6ced7ef1631b5f7ec20281d) imports the original statements unchanged. It formalizes implications between the project's hypotheses. It does **not** establish the underlying analytic cancellation unconditionally.
 
-## Main result · five sufficient inputs
+## The two small-slope estimates are equivalent
+
+[ReverseBridge.lean](ReverseBridge.lean) proves the converse as well. The **first five** upstream fields suffice for the entire bundle. Either Task 06 or Task 07 can be used in addition to 02, 03, 05.
+
+```lean
+theorem five_iff_six : SmallSlopeMoebiusExpBoundInput ↔ SmallSlopeLiouvilleExpBoundInput
+theorem task06_iff_task07 : Task06Stmt ↔ Task07Stmt
+theorem task06_implies_task08 : Task06Stmt → Task08Stmt
+```
+
+The equivalence concerns existential constants. It does not preserve a prescribed slope or exponent.
+
+### From Möbius to Liouville
+
+[Decompose](Decompose.lean) proves the polynomial square-divisor identity. Each monic y has a unique representation p²z with monic p and monic squarefree z. Only that term survives in the sum of μ(y/p²) over monic p with p² ∣ y. Its sign is λ(y). This is a polynomial version of a step in the upstream paper, distinct from the upstream theorem over the natural numbers.
+
+[Residues](Residues.lean) and [LiftRow](LiftRow.lean) partition X = u + qY over **all** residues modulo q = p² for the small moduli. For each surviving residue, q divides cu+d. The new slopes are aq and c. The determinant is unchanged since
+
+```text
+(aq)((cu+d)/q) − c(au+b) = ad − cb.
+```
+
+There are 3^deg(q) residues. This factor cancels the loss of box size in the normalization. We can apply the small-slope estimate directly, with no common-factor assumptions. [LiftBudget](LiftBudget.lean) chooses ρ = min(1/16, ε/32, δ/16) for both the new slope and the new exponent. For deg p ≤ 4ρN the shorter box still has degree at least N/2. Larger p are handled by counting monic quotients. The same summable majorant as below gives the constant (B+1)/(1−3^(−1/2)). Two applications give the pure λ–λ estimate.
+
+## The squarefree direction
 
 [SieveBridge.lean](SieveBridge.lean) proves that the **original seven-field bundle is equivalent to fields 1–4 plus a pure Liouville–Liouville estimate**. In particular, the mixed estimate can be dropped from field 6. The [community tasks](https://github.com/OurGoldbachProofs/fq-char3-exp-two-point-chowla/blob/8038551b81de37f2c6ced7ef1631b5f7ec20281d/lean/FqChar3ExpChowla/Community/HarvestStatements.lean) reduce to **02, 03, 05 and 07**. No minimality claim is intended.
 
@@ -24,7 +48,7 @@ Each application of the sieve replaces a Liouville weight by a Möbius weight. A
 * [Decay](Decay.lean) takes e ≤ δN/16. Splitting at m = δN/4 gives the common majorant (B+1) · 3^((1−δ/16)N) · 3^(−3m/2). There are at most 3^m products at level m. The geometric mass is at most 1/(1−3^(−1/2)).
 * [Twisted](Twisted.lean) gives the new slope min(ε,δ/16), exponent δ/16 and constant (B+1)/(1−3^(−1/2)). Apply the restriction twice, swapping the two rows in between, to pass from λ–λ to μ–μ. The formalization permits the original existential constants to change.
 
-This route uses the direction λ → μ. It does not assume the paper's reverse transfer μ → λ.
+This direction λ → μ is independent of the reverse transfer.
 
 ## Retained matrix step
 
@@ -63,10 +87,10 @@ python3 -B ../fq-char3-lean-bridges/verify.py
 
 Use `--fresh` to additionally replay the bridge and all its imports through Lean's kernel in an empty environment. Allow extra time and memory. The script checks dependency revisions and compiles the 12 upstream modules and the proof extension in a new build directory. It compares the exact upstream verifier output with the supplied log, then optionally performs the replay. A matching Mathlib checkout can be reused with `--deps-from /path/to/project`.
 
-[CheckBridge](CheckBridge.lean) and [CheckSieve](CheckSieve.lean) check the original implications and print the axioms of 18 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
+[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean) and [CheckReverse](CheckReverse.lean) check the original implications and print the axioms of 35 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
 
 ## 中文摘要
 
-在上游原接口下，已将论文定理 3(c) 的推导写成 Lean 证明。小斜率 Liouville 双相关界可以推出保留矩阵的逐项界、整除障碍与算子范数界。将各层余因子补到相同次数，可以统一控制整行和整列的支撑大小。再通过有限傅里叶投影和多项式平方自由筛，可以从纯 Liouville 双相关界推出混合与 Möbius 双相关界。原七项输入只需前四项和纯 Liouville 估计，社区任务 07 可推出 06、08。仍缺少解析输入的无条件证明，也没有处理远离对角线的整个矩阵。
+在上游原接口下，已将论文定理 3(c) 的推导写成 Lean 证明。小斜率 Liouville 双相关界可以推出保留矩阵的逐项界、整除障碍与算子范数界。将各层余因子补到相同次数，可以统一控制整行和整列的支撑大小。再通过有限傅里叶投影和多项式平方自由筛，可以从纯 Liouville 双相关界推出混合与 Möbius 双相关界。原七项输入只需前四项和纯 Liouville 估计，社区任务 07 可推出 06、08。反向通过多项式平方因子分解和全余数类分拆，已证明 06 与 07 等价。允许更换斜率与指数常数。仍缺少解析输入的无条件证明，也没有处理远离对角线的整个矩阵。
 
 Developed with OpenAI Codex. The upstream proof, paper and interfaces belong to their respective contributors.
