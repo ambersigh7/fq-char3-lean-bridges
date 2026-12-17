@@ -2,9 +2,41 @@
 
 This companion to [OurGoldbachProofs/fq-char3-exp-two-point-chowla at 8038551](https://github.com/OurGoldbachProofs/fq-char3-exp-two-point-chowla/tree/8038551b81de37f2c6ced7ef1631b5f7ec20281d) imports the original statements unchanged. It formalizes implications between the project's hypotheses. It does **not** establish the underlying analytic cancellation unconditionally.
 
+## Main result · four analytic inputs, three community tasks
+
+[ProgressionBridge.lean](ProgressionBridge.lean) proves two equivalences using the **existing** upstream definitions. All source and checker files are in this directory.
+
+```lean
+theorem first_four_iff :
+    AnalyticCoreInputs ↔ FixedProgressionPelletBoundInput ∧ NondegenerateLinWanTorusInput ∧
+      Macroscopic18deBilinearBoundInput ∧ FourTermSelbergSieveBoundInput
+
+theorem three_tasks_iff :
+    CommunityHarvestBundle ↔ Task02Stmt ∧ Task03Stmt ∧ Task05Stmt
+```
+
+| Starting hypothesis | Derived statements |
+| --- | --- |
+| Input 1, the fixed progression estimate | Input 5 (μ–μ), input 6 (λ–λ and μ–λ), input 7 (retained entries and operator bound) |
+| Task 02 | Tasks 06, 07 and 08 |
+| Tasks 02, 03, 05 | The upstream eight-task bundle and its seven-field analytic core |
+
+**What is still missing?** The fixed progression estimate, the nondegenerate torus bound, the macroscopic estimate and the four-term sieve bound remain hypotheses. The upstream proofs of Tasks 01 and 04 and the upstream assembly lemmas are reused. The reduction concerns the formal statements and does not assert minimality. It leaves the full off-diagonal matrix open.
+
+### How a fixed progression controls general small slopes
+
+Specialize input 1 at η = 1/2 with constants B,c. Put s = min(1/128,c/4). The resulting μ–μ estimate has slope s, saving s and the same B.
+
+1. [Static](Static.lean) and [ProgressionBridge](ProgressionBridge.lean) separate the monic common factor of each row's slope and intercept. The identity μ(gy) = μ(g)μ(y)·1_{(g,y)=1} holds even when a factor is not squarefree. Restore the coprime condition by summing over good residues. Each restriction is a projection with no loss for estimates uniform over additive characters. The two restorations together cost at most 3^(2sN).
+2. For the primitive rows, [Primitive](Primitive.lean) writes a = Mt and c = σDt with D,M coprime monics and σ in {1,−1}. The determinant divided by t is nonzero and coprime to DM. The transformed intercepts absorb the change of center.
+3. [Center](Center.lean) uses Y = T^(N+deg t) + t(X−Tᴺ). Its image is exactly one residue class in the larger monic box. The proof explicitly extends the old additive twist, checks the new leading terms on the whole box and projects back to the image.
+4. [Fixed](Fixed.lean) applies the original fixed estimate with n = N + deg t + deg D + deg M. The enlarged box costs at most 3^(sN). The total loss 3^(3sN) leaves at least sN in the saving. No extra small-slope analytic input is used.
+
+The following intermediate results explain how the reduction is assembled.
+
 ## The two small-slope estimates are equivalent
 
-[ReverseBridge.lean](ReverseBridge.lean) proves the converse as well. The **first five** upstream fields suffice for the entire bundle. Either Task 06 or Task 07 can be used in addition to 02, 03, 05.
+[ReverseBridge.lean](ReverseBridge.lean) proves the converse as well. At this intermediate step the first five fields suffice. The fixed-progression step above then eliminates the fifth.
 
 ```lean
 theorem five_iff_six : SmallSlopeMoebiusExpBoundInput ↔ SmallSlopeLiouvilleExpBoundInput
@@ -87,9 +119,11 @@ python3 -B ../fq-char3-lean-bridges/verify.py
 
 Use `--fresh` to additionally replay the bridge and all its imports through Lean's kernel in an empty environment. Allow extra time and memory. The script checks dependency revisions and compiles the 12 upstream modules and the proof extension in a new build directory. It compares the exact upstream verifier output with the supplied log, then optionally performs the replay. A matching Mathlib checkout can be reused with `--deps-from /path/to/project`.
 
-[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean) and [CheckReverse](CheckReverse.lean) check the original implications and print the axioms of 35 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
+[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean), [CheckReverse](CheckReverse.lean) and [CheckProgression](CheckProgression.lean) check the original implications and print the axioms of 54 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
 
 ## 中文摘要
+
+**最终归约为前四项输入，或社区任务 02、03、05。** 已证明固定等差类估计可以单独推出第 5、6、7 项。其余四项解析估计仍是前提。
 
 在上游原接口下，已将论文定理 3(c) 的推导写成 Lean 证明。小斜率 Liouville 双相关界可以推出保留矩阵的逐项界、整除障碍与算子范数界。将各层余因子补到相同次数，可以统一控制整行和整列的支撑大小。再通过有限傅里叶投影和多项式平方自由筛，可以从纯 Liouville 双相关界推出混合与 Möbius 双相关界。原七项输入只需前四项和纯 Liouville 估计，社区任务 07 可推出 06、08。反向通过多项式平方因子分解和全余数类分拆，已证明 06 与 07 等价。允许更换斜率与指数常数。仍缺少解析输入的无条件证明，也没有处理远离对角线的整个矩阵。
 

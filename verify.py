@@ -17,8 +17,9 @@ ORDER = ['Basic', 'Interfaces', 'OperatorNormBessel', 'Community/HarvestStatemen
          'MainAssembly', 'Community/GlueAssembly', 'VerifyAxioms']
 LOCAL = ['Boxes', 'Cells', 'Transfer', 'Sparse', 'Budget', 'RetainedBridge', 'CheckBridge',
          'Projection', 'SquareFilter', 'Decay', 'CountSquares', 'Twisted', 'SieveBridge', 'CheckSieve',
-         'Decompose', 'Residues', 'LiftRow', 'LiftBudget', 'ReverseBridge', 'CheckReverse']
-AUDIT = {'CheckBridge': 7, 'CheckSieve': 11, 'CheckReverse': 17}
+         'Decompose', 'Residues', 'LiftRow', 'LiftBudget', 'ReverseBridge', 'CheckReverse',
+         'Center', 'Primitive', 'Fixed', 'Static', 'ProgressionBridge', 'CheckProgression']
+AUDIT = {'CheckBridge': 7, 'CheckSieve': 11, 'CheckReverse': 17, 'CheckProgression': 19}
 FLAGS = ['-DautoImplicit=false', '-DrelaxedAutoImplicit=false', '-DwarningAsError=true']
 p = argparse.ArgumentParser()
 p.add_argument('--fresh', action='store_true', help='Replay the full dependency closure')
@@ -84,5 +85,5 @@ finite = run(sys.executable, '-B', '-X', 'utf8', 'verify.py')
 require(finite == (UP / 'verify.log').read_text(encoding='utf-8').strip(), 'Example log mismatch')
 print('PASS all upstream finite checks (text match)', flush=True)
 if a.fresh:
-    print(run('leanchecker', '--verbose', '--fresh', 'ReverseBridge'))
+    print(run('leanchecker', '--verbose', '--fresh', 'ProgressionBridge'))
     print('PASS fresh replay')
