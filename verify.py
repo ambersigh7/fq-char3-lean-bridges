@@ -19,9 +19,11 @@ LOCAL = ['Boxes', 'Cells', 'Transfer', 'Sparse', 'Budget', 'RetainedBridge', 'Ch
          'Projection', 'SquareFilter', 'Decay', 'CountSquares', 'Twisted', 'SieveBridge', 'CheckSieve',
          'Decompose', 'Residues', 'LiftRow', 'LiftBudget', 'ReverseBridge', 'CheckReverse',
          'Center', 'Primitive', 'Fixed', 'Static', 'ProgressionBridge', 'CheckProgression',
-         'DivisorMass', 'Pointwise', 'Partition', 'LayerEstimate', 'Untrimmed', 'CheckUntrimmed']
+         'DivisorMass', 'Pointwise', 'Partition', 'LayerEstimate', 'Untrimmed', 'CheckUntrimmed',
+         'OrbitBase', 'OrbitMoment', 'OrbitReduction', 'IntegralOrbit', 'LiftCertificate',
+         'OrbitGram', 'OrbitEnergy', 'SharpEnergy', 'BridgeAll', 'CheckOrbit']
 AUDIT = {'CheckBridge': 7, 'CheckSieve': 11, 'CheckReverse': 17, 'CheckProgression': 19,
-         'CheckUntrimmed': 19}
+         'CheckUntrimmed': 19, 'CheckOrbit': 24}
 FLAGS = ['-DautoImplicit=false', '-DrelaxedAutoImplicit=false', '-DwarningAsError=true']
 p = argparse.ArgumentParser()
 p.add_argument('--fresh', action='store_true', help='Replay the full dependency closure')
@@ -87,5 +89,5 @@ finite = run(sys.executable, '-B', '-X', 'utf8', 'verify.py')
 require(finite == (UP / 'verify.log').read_text(encoding='utf-8').strip(), 'Example log mismatch')
 print('PASS all upstream finite checks (text match)', flush=True)
 if a.fresh:
-    print(run('leanchecker', '--verbose', '--fresh', 'Untrimmed'))
+    print(run('leanchecker', '--verbose', '--fresh', 'BridgeAll'))
     print('PASS fresh replay')

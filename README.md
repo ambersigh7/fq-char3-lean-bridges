@@ -23,6 +23,10 @@ theorem three_tasks_iff :
 
 **What is still missing?** The fixed progression estimate, the nondegenerate torus bound, the macroscopic estimate and the four-term sieve bound remain hypotheses. The upstream proofs of Tasks 01 and 04 and the upstream assembly lemmas are reused. The reduction concerns the formal statements and does not assert minimality. It leaves the full off-diagonal matrix open.
 
+## Unconditional torus results
+
+[Exact formulas, proof links and finite checks](torus/README.md) cover every multiplicative shift of the two-dimensional torus sum. The resulting dilation operator has sharp norm q^(3/2) for q > 3. This controls weighted averages. The pointwise bound 4q is proved for q ≤ 18 and remains a hypothesis for larger fields. An independent enumeration at q = 3¹² gives |T|/q = 3.9945149132… . See [BridgeAll](BridgeAll.lean) for the reduced core with one normalized coefficient and both denominator orientations covered.
+
 ## Corollary 4.1 without the coprimality indicator
 
 The [statement](Pointwise.lean) and [literal target check](CheckUntrimmed.lean) include both signs, every admissible nonzero shift, every finite realization of the monic box and every unitary additive twist. Two independent sets of sufficient hypotheses work.
@@ -132,7 +136,7 @@ python3 -B ../fq-char3-lean-bridges/verify.py
 
 Use `--fresh` to additionally replay the bridge and all its imports through Lean's kernel in an empty environment. Allow extra time and memory. The script checks dependency revisions and compiles the 12 upstream modules and the proof extension in a new build directory. It compares the exact upstream verifier output with the supplied log, then optionally performs the replay. A matching Mathlib checkout can be reused with `--deps-from /path/to/project`.
 
-[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean), [CheckReverse](CheckReverse.lean) [CheckProgression](CheckProgression.lean) and [CheckUntrimmed](CheckUntrimmed.lean) check the original implications and print the axioms of 73 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
+[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean), [CheckReverse](CheckReverse.lean) [CheckProgression](CheckProgression.lean) [CheckUntrimmed](CheckUntrimmed.lean) and [CheckOrbit](CheckOrbit.lean) check the implications and print the axioms of 97 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
 
 ## 中文摘要
 
