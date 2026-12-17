@@ -23,6 +23,19 @@ theorem three_tasks_iff :
 
 **What is still missing?** The fixed progression estimate, the nondegenerate torus bound, the macroscopic estimate and the four-term sieve bound remain hypotheses. The upstream proofs of Tasks 01 and 04 and the upstream assembly lemmas are reused. The reduction concerns the formal statements and does not assert minimality. It leaves the full off-diagonal matrix open.
 
+## Corollary 4.1 without the coprimality indicator
+
+The [statement](Pointwise.lean) and [literal target check](CheckUntrimmed.lean) include both signs, every admissible nonzero shift, every finite realization of the monic box and every unitary additive twist. Two independent sets of sufficient hypotheses work.
+
+```lean
+theorem untrimmed_from_one : FixedProgressionPelletBoundInput → Untrimmed
+theorem untrimmed_from_three : Macroscopic18deBilinearBoundInput → Untrimmed
+```
+
+Input 1 gives the result by specializing the small-slope estimate. For input 3 alone, [Pointwise](Pointwise.lean) first takes d = e = 0 and η = 1/2, retaining coprimality. [Partition](Partition.lean) partitions the sum by the monic gcd g of f and h. A nonzero term requires g squarefree. Write f = gy and h = gk. In the smaller box the twist pulls back along multiplication by g, up to a constant phase. Two additional coprimality masks suffice to reconstruct the Möbius factors.
+
+[LayerEstimate](LayerEstimate.lean) bounds a layer of degree i both by 3^(n−i) and, for i < n, by B · 3^(2i + (n−i)(1−δ)). Taking s = min(1/4,δ/8) yields (B+1) · 3^((1−s)n) for every layer. [DivisorMass](DivisorMass.lean) bounds the number of squarefree divisors by K · 3^(sn/2) uniformly in h, using a fixed degree cutoff on its distinct irreducible factors. [Untrimmed](Untrimmed.lean) combines the two bounds. The resulting normalized exponent is s/2. Degree i = n is covered by the counting bound and never invokes an estimate at degree zero.
+
 ### How a fixed progression controls general small slopes
 
 Specialize input 1 at η = 1/2 with constants B,c. Put s = min(1/128,c/4). The resulting μ–μ estimate has slope s, saving s and the same B.
@@ -119,11 +132,11 @@ python3 -B ../fq-char3-lean-bridges/verify.py
 
 Use `--fresh` to additionally replay the bridge and all its imports through Lean's kernel in an empty environment. Allow extra time and memory. The script checks dependency revisions and compiles the 12 upstream modules and the proof extension in a new build directory. It compares the exact upstream verifier output with the supplied log, then optionally performs the replay. A matching Mathlib checkout can be reused with `--deps-from /path/to/project`.
 
-[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean), [CheckReverse](CheckReverse.lean) and [CheckProgression](CheckProgression.lean) check the original implications and print the axioms of 54 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
+[CheckBridge](CheckBridge.lean), [CheckSieve](CheckSieve.lean), [CheckReverse](CheckReverse.lean) [CheckProgression](CheckProgression.lean) and [CheckUntrimmed](CheckUntrimmed.lean) check the original implications and print the axioms of 73 declarations. Only `propext`, `Classical.choice`, and `Quot.sound` are allowed. A hypothesis still appears in the type of an implication even when the axiom list is clean.
 
 ## 中文摘要
 
-**最终归约为前四项输入，或社区任务 02、03、05。** 已证明固定等差类估计可以单独推出第 5、6、7 项。其余四项解析估计仍是前提。
+**最终归约为前四项输入，或社区任务 02、03、05。** 已证明固定等差类估计可以单独推出第 5、6、7 项。其余四项解析估计仍是前提。另有两条独立的条件推导，只需第 1 项或第 3 项，就能得到论文推论 4.1 中去除互素限制的完整两点相关界。
 
 在上游原接口下，已将论文定理 3(c) 的推导写成 Lean 证明。小斜率 Liouville 双相关界可以推出保留矩阵的逐项界、整除障碍与算子范数界。将各层余因子补到相同次数，可以统一控制整行和整列的支撑大小。再通过有限傅里叶投影和多项式平方自由筛，可以从纯 Liouville 双相关界推出混合与 Möbius 双相关界。原七项输入只需前四项和纯 Liouville 估计，社区任务 07 可推出 06、08。反向通过多项式平方因子分解和全余数类分拆，已证明 06 与 07 等价。允许更换斜率与指数常数。仍缺少解析输入的无条件证明，也没有处理远离对角线的整个矩阵。
 
