@@ -1,0 +1,5 @@
+build-*/
+*.olean*
+*.ilean
+__pycache__/
+MonicBox.lean
